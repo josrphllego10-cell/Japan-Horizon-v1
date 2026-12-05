@@ -1,1 +1,66 @@
-
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Japan Horizon Mobile</title>
+<style>
+:root{--ui:1;--opa:.75}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d12;font-family:system-ui,sans-serif;color:#fff;touch-action:none}
+canvas.gl{display:block;position:fixed;inset:0}
+.hidden{display:none!important}
+#menu,#settings{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(90deg,#000b,#0000 70%);z-index:10;overflow:auto;padding:16px}
+#menu{align-items:flex-start;padding-left:max(6vw,24px)}
+h1{margin:0;font-size:clamp(34px,8vw,64px);letter-spacing:.1em;font-weight:900;line-height:.95;font-style:italic}
+h1 span{display:block;color:#ff3b30;font-size:.62em;letter-spacing:.42em}
+.sub{margin:0 0 8px;opacity:.7;letter-spacing:.25em;font-size:13px}
+button.big{min-width:250px;padding:15px 24px;font-size:19px;font-weight:800;border:0;border-radius:10px;background:#ff3b30;color:#fff;text-align:left;letter-spacing:.06em;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+button.alt{background:#ffffff26}
+#stats{opacity:.85;font-size:14px;line-height:1.6}
+#settings{align-items:center;background:#000d}
+.row{display:flex;flex-direction:column;gap:6px;width:min(340px,86vw)}
+.row label{font-size:14px;opacity:.85}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;padding:11px;border:1px solid #fff6;background:#fff2;color:#fff;border-radius:8px;font-size:15px}
+.seg button.sel{background:#ff3b30;border-color:#ff3b30}
+.seg button.sw{min-width:40px;height:40px;flex:0 0 40px;padding:0;border-radius:50%}.seg button.sw.sel{outline:3px solid #fff}
+input[type=range]{width:100%;height:30px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#dial{position:absolute;right:calc(14px + env(safe-area-inset-right));top:10px;width:136px;height:136px;border-radius:50%;--r:0;--c:#30d158;background:conic-gradient(from 225deg,var(--c) 0,var(--c) calc(var(--r)*270deg),#ffffff2a calc(var(--r)*270deg),#ffffff2a 270deg,transparent 270deg);display:flex;align-items:center;justify-content:center}
+#dial::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(#000c,#000a)}
+#dn{position:relative;text-align:center;line-height:1}
+#kmh{font-size:44px;font-weight:900;display:block}#dn small{font-size:12px;opacity:.7}
+#gear{font-size:26px;font-weight:900;color:#ffd60a;margin-top:2px}
+#cr{position:absolute;left:calc(14px + env(safe-area-inset-left));top:10px;font-weight:800;text-shadow:0 2px 6px #000;font-size:18px}
+#mm{position:absolute;left:calc(14px + env(safe-area-inset-left));top:44px;width:120px;height:120px;border-radius:50%;border:3px solid #fff8;background:#0008}
+.hb{position:absolute;pointer-events:auto;top:176px;left:calc(14px + env(safe-area-inset-left));display:flex;gap:8px}
+.hb button{padding:10px 14px;font-size:14px;font-weight:700;border:0;border-radius:10px;background:#0007;color:#fff}
+#ctl{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:var(--opa)}
+.c{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;border:3px solid #fffb;background:#0006;border-radius:50%;text-align:center}
+.c.on{background:#ff3b30aa}
+#wheel{left:calc(24px + env(safe-area-inset-left));bottom:20px;width:calc(170px*var(--ui));height:calc(170px*var(--ui));border-width:10px;background:radial-gradient(#0005 22%,transparent 24%)}
+#wheel::after{content:"";position:absolute;top:2%;width:14%;height:14%;background:#ff3b30;border-radius:50%}
+#aL,#aR{bottom:26px;width:calc(96px*var(--ui));height:calc(96px*var(--ui));font-size:calc(40px*var(--ui));border-radius:20px}
+#aL{left:calc(24px + env(safe-area-inset-left))}#aR{left:calc(34px + 96px*var(--ui) + env(safe-area-inset-left))}
+#gas{right:calc(24px + env(safe-area-inset-right));bottom:20px;width:calc(120px*var(--ui));height:calc(150px*var(--ui));border-radius:24px;background:#30d15877;font-size:18px}
+#brk{right:calc(36px + 120px*var(--ui) + env(safe-area-inset-right));bottom:20px;width:calc(100px*var(--ui));height:calc(120px*var(--ui));border-radius:24px;background:#ff453a77;font-size:15px}
+#hbk{right:calc(24px + env(safe-area-inset-right));bottom:calc(32px + 150px*var(--ui));width:calc(84px*var(--ui));height:calc(84px*var(--ui));font-size:13px;background:#ffd60a55}
+body.wheel #aL,body.wheel #aR,body.arrows #wheel{display:none}
+#load{position:fixed;inset:0;z-index:30;background:#0b0d12;display:flex;align-items:center;justify-content:center;font-size:18px;letter-spacing:.2em;text-align:center}
+</style></head><body class="wheel">
+<div id="load">LOADING&hellip;</div>
+<div id="menu" class="hidden"><h1>JAPAN<span>HORIZON</span></h1><p class="sub">MOBILE &bull; OFFLINE</p>
+<button class="big" id="bPlay">FREE ROAM</button><button class="big alt" id="bSet">SETTINGS &amp; PAINT</button><div id="stats"></div></div>
+<div id="settings" class="hidden"><h1 style="font-size:30px">SETTINGS</h1>
+<div class="row"><label>Paint</label><div class="seg" id="sPaint"></div></div>
+<div class="row"><label>Controls</label><div class="seg" id="sLayout"><button data-v="wheel">Steering wheel</button><button data-v="arrows">Arrows</button></div></div>
+<div class="row"><label>Graphics</label><div class="seg" id="sQ"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></div></div>
+<div class="row"><label>Steering sensitivity</label><input type="range" id="rSens" min="0.5" max="2" step="0.05"></div>
+<div class="row"><label>Steering dead zone</label><input type="range" id="rDead" min="0" max="0.3" step="0.01"></div>
+<div class="row"><label>Button size</label><input type="range" id="rScale" min="0.7" max="1.5" step="0.05"></div>
+<div class="row"><label>Button transparency</label><input type="range" id="rOpa" min="0.25" max="1" step="0.05"></div>
+<button class="big" id="bBack" style="text-align:center">BACK</button></div>
+<div id="hud" class="hidden"><div id="cr"></div><canvas id="mm" width="120" height="120"></canvas>
+<div id="dial"><div id="dn"><b id="kmh">0</b><small>km/h</small><div id="gear">N</div></div></div>
+<div class="hb"><button id="bPause">II Menu</button><button id="bReset">Reset car</button></div></div>
+<div id="ctl" class="hidden"><div class="c" id="wheel"></div><div class="c" id="aL">&#9664;</div><div class="c" id="aR">&#9654;</div>
+<div class="c" id="hbk">HAND<br>BRAKE</div><div class="c" id="brk">BRAKE<br>/REV</div><div class="c" id="gas">GAS</div></div>
